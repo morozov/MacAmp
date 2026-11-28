@@ -105,7 +105,8 @@ struct WinampPlaylistWindow: View {
                         .map { audioPlayer.playlist[$0] }
                     audioPlayer.replacePlaylist(with: tracks)
                 },
-                clearPlaylist: { audioPlayer.clearPlaylist() }
+                clearPlaylist: { audioPlayer.clearPlaylist() },
+                revealInFinder: { PlaylistFinderReveal.reveal(in: audioPlayer.playlist, indices: $0) }
             )
             PlaylistWindowActions.shared.radioLibrary = radioLibrary
             PlaylistWindowActions.shared.playbackCoordinator = playbackCoordinator

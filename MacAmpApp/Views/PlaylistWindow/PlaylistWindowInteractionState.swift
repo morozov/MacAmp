@@ -6,6 +6,7 @@ import AppKit
 final class PlaylistWindowInteractionState {
     private static let escapeKeyCode: UInt16 = 53
     private static let aKeyCode: UInt16 = 0
+    private static let fKeyCode: UInt16 = 3
     private static let deleteKeyCode: UInt16 = 51         // kVK_Delete (Backspace, the "delete" key on Mac laptops)
     private static let forwardDeleteKeyCode: UInt16 = 117 // kVK_ForwardDelete (full keyboards)
     private static let upArrowKeyCode: UInt16 = 126
@@ -60,7 +61,8 @@ final class PlaylistWindowInteractionState {
         removeTrack: @escaping (Int) -> Void,
         playTrackAt: @escaping (Int) -> Void,
         cropToSelection: @escaping (Set<Int>) -> Void,
-        clearPlaylist: @escaping () -> Void
+        clearPlaylist: @escaping () -> Void,
+        revealInFinder: @escaping (Set<Int>) -> Void
     ) {
         keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             // Do NOT use `self?.handleKeyPress(...) ?? event`: Swift collapses
@@ -77,7 +79,8 @@ final class PlaylistWindowInteractionState {
                 removeTrack: removeTrack,
                 playTrackAt: playTrackAt,
                 cropToSelection: cropToSelection,
-                clearPlaylist: clearPlaylist
+                clearPlaylist: clearPlaylist,
+                revealInFinder: revealInFinder
             )
         }
     }
@@ -212,7 +215,8 @@ final class PlaylistWindowInteractionState {
         removeTrack: (Int) -> Void,
         playTrackAt: (Int) -> Void,
         cropToSelection: (Set<Int>) -> Void = { _ in },
-        clearPlaylist: () -> Void = {}
+        clearPlaylist: () -> Void = {},
+        revealInFinder: (Set<Int>) -> Void = { _ in }
     ) -> NSEvent? {
         guard isPlaylistKey else { return event }
 
@@ -244,6 +248,11 @@ final class PlaylistWindowInteractionState {
             selectedIndices = Set(0..<playlistCount)
             cursorIndex = selectedIndices.min()
             anchorIndex = 0
+            return nil
+        }
+
+        if appModifiers == .command, event.keyCode == Self.fKeyCode {
+            if !selectedIndices.isEmpty { revealInFinder(selectedIndices) }
             return nil
         }
 

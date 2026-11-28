@@ -1,7 +1,7 @@
 # MacAmp Playlist Window Documentation
 
-**Version:** 1.6.0
-**Last Updated:** 2026-11-26
+**Version:** 1.7.0
+**Last Updated:** 2026-11-28
 **Status:** Production
 
 ---
@@ -241,6 +241,10 @@ Accepted edits preserve row identity, selection, cursor, anchor and playlist pos
 
 The row's URL changes immediately. Local metadata refreshes asynchronously, so the next editor can open before that refresh finishes. A filename or complete URL supplies the interim title. Known duration stays unchanged; unknown duration is filled from the slice bounds or loaded metadata. Request tokens prevent older loads from overwriting later edits or restoring removed rows. A second Playlist Entry invocation is ignored while an editor sequence is active.
 
+### Reveal in Finder
+
+With the playlist key, `⌘F` reveals the selected entries' files in Finder, one window per folder, with each folder's files selected. Remote entries and missing files are skipped, and a file shared by several CUE slices is revealed once. The selection stays unchanged. With nothing selected, or no existing local file among the selection, the chord does nothing.
+
 ### Track Position Display
 
 `PlaybackCoordinator.trackPositionString` provides a `"3/15"` format playlist position string shown in the main window title area, indicating the current track's position within the playlist.
@@ -424,6 +428,7 @@ Defined in `MacAmpApp/Models/SkinSprites.swift` (PLEDIT sheet).
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.7.0 | 2026-11-28 | Reveal selected entries in Finder with ⌘F |
 | 1.6.0 | 2026-11-26 | Selection popup and selection consistency after removal and crop |
 | 1.5.1 | 2026-11-26 | Popup action lifetime and dialog Escape dismissal |
 | 1.5.0 | 2026-11-26 | HTML playlist export and selected-title rebuilding |
