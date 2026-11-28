@@ -148,6 +148,12 @@ struct WinampPlaylistWindow: View {
                                     maxScroll: maxScrollOffsetPixels) { audioPlayer.moveTracks(at: $0, by: $1) }
                     },
                     onTrackRelease: { ui.releaseRow(windowY: $0) },
+                    onContextClick: { index, event, view in
+                        ui.contextClick(index: index, toggles: event.modifierFlags.contains(.command))
+                        menuPresenter.showEntryMenu(at: event, in: view) { track in
+                            Task { await playbackCoordinator.play(track: track) }
+                        }
+                    },
                     selectedIndices: ui.selectedIndices,
                     dropIndex: ui.dropIndex
                 )

@@ -10,6 +10,9 @@ struct PlaylistTrackListView: View {
     let onTrackPress: (_ index: Int, _ yFromTop: CGFloat, _ windowY: CGFloat) -> Void
     let onTrackDrag: (_ windowY: CGFloat) -> Void
     let onTrackRelease: (_ windowY: CGFloat) -> Void
+    /// A right-click or Control-click on a row, or on the list below the last
+    /// row, where `index` is nil.
+    let onContextClick: (_ index: Int?, _ event: NSEvent, _ view: NSView) -> Void
     let selectedIndices: Set<Int>
     let dropIndex: Int?
 
@@ -29,6 +32,7 @@ struct PlaylistTrackListView: View {
                                 onDoubleClick: {
                                     Task { await playbackCoordinator.play(track: track) }
                                 },
+                                onContextClick: { onContextClick(index, $0, $1) },
                                 onDrag: onTrackDrag,
                                 onMouseUp: onTrackRelease
                             )
@@ -36,6 +40,9 @@ struct PlaylistTrackListView: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("MacAmp.Playlist.Row.\(index)")
                 }
+                let rowsHeight = CGFloat(audioPlayer.playlist.count) * PlaylistWindowSizeState.trackRowHeight
+                ContextClickCatcherView(onContextClick: { onContextClick(nil, $0, $1) })
+                    .frame(width: trackWidth, height: max(0, sizeState.contentHeight - rowsHeight))
             }
         }
         .overlay(alignment: .top) {

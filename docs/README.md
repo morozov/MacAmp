@@ -1,9 +1,9 @@
 # MacAmp Documentation Guide
 
-**Version:** 3.18.0
+**Version:** 3.19.0
 **Date:** 2026-11-28
 **Purpose:** Master index and navigation guide for all MacAmp documentation
-**Total Documentation:** 8,970 active lines across 12 current docs + 27 archived docs
+**Total Documentation:** 8,979 active lines across 12 current docs + 27 archived docs
 
 ---
 
@@ -51,7 +51,7 @@ The suite has 137 tests in 21 suites. Suite tags, `xcodebuildmcp` usage and per-
 
 ## Complete Documentation Inventory
 
-### Architecture & Design (9 documents, 8,021 lines)
+### Architecture & Design (9 documents, 8,030 lines)
 
 #### **[MACAMP_ARCHITECTURE_GUIDE.md](MACAMP_ARCHITECTURE_GUIDE.md)** ⭐
 - **Size**: 157KB, 2,441 lines
@@ -138,7 +138,7 @@ The suite has 137 tests in 21 suites. Suite tags, `xcodebuildmcp` usage and per-
 - **Related Docs**: SPRITE_SYSTEM_COMPLETE.md, WINDOW_FOCUS_ARCHITECTURE.md
 
 #### **[PLAYLIST_WINDOW.md](PLAYLIST_WINDOW.md)** ⭐
-- **Size**: 26KB, 439 lines
+- **Size**: 28KB, 448 lines
 - **Last Updated**: 2026-11-28
 - **Status**: ✅ PRODUCTION
 - **Purpose**: Complete playlist window documentation with segment-based resize system

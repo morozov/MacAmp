@@ -148,6 +148,42 @@ struct PlaylistMenuPresenter {
         present(tiles: tiles, barSprite: "PLAYLIST_MISC_MENU_BAR", tilesLeft: Self.miscPopupLeft)
     }
 
+    func showEntryMenu(at event: NSEvent, in view: NSView, play: @escaping (Track) -> Void) {
+        guard !UnitTestSupport.isActive else { return }
+        let location = view.convert(event.locationInWindow, from: nil)
+        let actions = Self.makeEntryMenuActions(audioPlayer: audioPlayer, interactionState: interactionState, play: play)
+        Task { @MainActor in
+            PlaylistSpritePopupHost.current?.dismiss()
+            PlaylistEntryMenu.make(actions).popUp(positioning: nil, at: location, in: view)
+        }
+    }
+
+    static func makeEntryMenuActions(
+        audioPlayer: AudioPlayer,
+        interactionState: PlaylistWindowInteractionState,
+        actions: PlaylistWindowActions = .shared,
+        play: @escaping (Track) -> Void,
+        reveal: @escaping ([Track], Set<Int>) -> Void = { PlaylistFinderReveal.reveal(in: $0, indices: $1) }
+    ) -> PlaylistEntryMenu.Actions {
+        PlaylistEntryMenu.Actions(
+            play: {
+                guard let first = interactionState.selectedIndices.min(),
+                      audioPlayer.playlist.indices.contains(first) else { return }
+                play(audioPlayer.playlist[first])
+            },
+            remove: { actions.removeSelected(audioPlayer: audioPlayer, interactionState: interactionState) },
+            crop: { actions.cropPlaylist(audioPlayer: audioPlayer, interactionState: interactionState) },
+            fileInfo: { actions.fileInfo(audioPlayer: audioPlayer, interactionState: interactionState) },
+            playlistEntry: {
+                let editor = PlaylistEntryEditor()
+                actions.editPlaylistEntries(
+                    audioPlayer: audioPlayer, interactionState: interactionState, prompt: editor.prompt
+                )
+            },
+            exploreFolder: { reveal(audioPlayer.playlist, interactionState.selectedIndices) }
+        )
+    }
+
     static func makeFileInfoMenu(
         audioPlayer: AudioPlayer,
         interactionState: PlaylistWindowInteractionState,

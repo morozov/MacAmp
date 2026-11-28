@@ -11,8 +11,12 @@ import AppKit
 /// A press also reports where it landed, measured down from the view's top
 /// edge, and the drag and release that follow report the pointer's height in
 /// window coordinates, so the owner can track a drag across rows.
+///
+/// A right-click or Control-click reports the event to `onContextClick`
+/// instead of the click callbacks.
 final class ClickCatcherNSView: NSView {
     var onSingleClick: ((_ yFromTop: CGFloat, _ windowY: CGFloat) -> Void)?
+    var onContextClick: ((_ event: NSEvent, _ view: NSView) -> Void)?
     var onDoubleClick: (() -> Void)?
     var onDrag: ((_ windowY: CGFloat) -> Void)?
     var onMouseUp: ((_ windowY: CGFloat) -> Void)?
@@ -20,13 +24,19 @@ final class ClickCatcherNSView: NSView {
     override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
-        if event.clickCount >= 2 {
+        if event.modifierFlags.contains(.control) {
+            onContextClick?(event, self)
+        } else if event.clickCount >= 2 {
             onDoubleClick?()
         } else {
             let point = convert(event.locationInWindow, from: nil)
             let yFromTop = isFlipped ? point.y : bounds.height - point.y
             onSingleClick?(yFromTop, event.locationInWindow.y)
         }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        onContextClick?(event, self)
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -41,6 +51,7 @@ final class ClickCatcherNSView: NSView {
 struct ClickCatcherView: NSViewRepresentable {
     let onSingleClick: (_ yFromTop: CGFloat, _ windowY: CGFloat) -> Void
     let onDoubleClick: () -> Void
+    var onContextClick: (_ event: NSEvent, _ view: NSView) -> Void = { _, _ in }
     var onDrag: (_ windowY: CGFloat) -> Void = { _ in }
     var onMouseUp: (_ windowY: CGFloat) -> Void = { _ in }
 
@@ -53,6 +64,7 @@ struct ClickCatcherView: NSViewRepresentable {
     func updateNSView(_ nsView: ClickCatcherNSView, context: Context) {
         nsView.onSingleClick = onSingleClick
         nsView.onDoubleClick = onDoubleClick
+        nsView.onContextClick = onContextClick
         nsView.onDrag = onDrag
         nsView.onMouseUp = onMouseUp
     }

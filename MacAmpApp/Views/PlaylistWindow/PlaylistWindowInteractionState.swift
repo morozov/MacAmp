@@ -54,6 +54,22 @@ final class PlaylistWindowInteractionState {
         selectedIndices = Set(0..<playlistCount).subtracting(selectedIndices)
     }
 
+    /// Selects for a context click on the row at `index`, or below the last
+    /// row when `index` is nil. A plain click on an unselected row selects
+    /// only that row and keeps a selection that already holds it; below the
+    /// rows it clears the selection. With `toggles`, the click adds or removes
+    /// the row and keeps the rest. The cursor and range anchor stay in place.
+    func contextClick(index: Int?, toggles: Bool) {
+        let isSelected = index.map(selectedIndices.contains) ?? false
+        if !toggles, !isSelected { selectedIndices = [] }
+        guard let index else { return }
+        if isSelected, toggles {
+            selectedIndices.remove(index)
+        } else {
+            selectedIndices.insert(index)
+        }
+    }
+
     func installKeyboardMonitor(
         playlistWindow: @escaping () -> NSWindow?,
         playlistCount: @escaping () -> Int,

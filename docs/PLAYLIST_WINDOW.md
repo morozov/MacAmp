@@ -1,6 +1,6 @@
 # MacAmp Playlist Window Documentation
 
-**Version:** 1.7.0
+**Version:** 1.8.0
 **Last Updated:** 2026-11-28
 **Status:** Production
 
@@ -245,6 +245,14 @@ The row's URL changes immediately. Local metadata refreshes asynchronously, so t
 
 With the playlist key, `⌘F` reveals the selected entries' files in Finder, one window per folder, with each folder's files selected. Remote entries and missing files are skipped, and a file shared by several CUE slices is revealed once. The selection stays unchanged. With nothing selected, or no existing local file among the selection, the chord does nothing.
 
+### Entry Context Menu
+
+Right-clicking or Control-clicking the track list opens the entry menu. It selects first. On an unselected row it selects only that row; on a selected row it keeps the selection. Below the last row it clears the selection. With Command held, the click adds or removes the row and keeps the rest. The cursor and range anchor stay in place.
+
+From top to bottom, the menu lists **Play item(s)**, **Remove item(s)** (`⌫`), **Crop files** (`⌘⌫`), **Edit metadata for selection...**, **View file info...**, **Playlist entry**, **Bookmark item(s)**, the **Rate items** submenu and **Explore item(s) folder** (`⌘F`). Each command acts on the selection when chosen. **Play item(s)** plays the first selected entry; the others run the same commands as their shortcuts and the MISC and REM menus.
+
+**Edit metadata for selection...**, **Bookmark item(s)** and **Rate items** stay disabled. MacAmp writes no tags and keeps no bookmarks.
+
 ### Track Position Display
 
 `PlaybackCoordinator.trackPositionString` provides a `"3/15"` format playlist position string shown in the main window title area, indicating the current track's position within the playlist.
@@ -428,6 +436,7 @@ Defined in `MacAmpApp/Models/SkinSprites.swift` (PLEDIT sheet).
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.8.0 | 2026-11-28 | Entry context menu for the track list |
 | 1.7.0 | 2026-11-28 | Reveal selected entries in Finder with ⌘F |
 | 1.6.0 | 2026-11-26 | Selection popup and selection consistency after removal and crop |
 | 1.5.1 | 2026-11-26 | Popup action lifetime and dialog Escape dismissal |
