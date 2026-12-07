@@ -335,6 +335,21 @@ final class AudioEngineController {
         }
     }
 
+    /// End the scheduled segment at `endTime`, in file seconds, without
+    /// interrupting playback. Completion is then reported at `endTime`.
+    ///
+    /// Returns `false` and changes nothing when the segment cannot be ended
+    /// there: audio at or past `endTime` is already scheduled, or `endTime` is
+    /// past the scheduled end.
+    func shortenScheduledSegment(toSeconds endTime: Double) -> Bool {
+        guard let file = audioFile else { return false }
+        let sampleRate = file.processingFormat.sampleRate
+        let endFrame = min(AVAudioFramePosition(max(0, endTime) * sampleRate), file.length)
+        guard reader.shortenRun(to: endFrame) else { return false }
+        scheduledEndSeconds = Double(endFrame) / sampleRate
+        return true
+    }
+
     /// The duration of the currently loaded audio file in seconds.
     var currentFileDuration: Double {
         guard let file = audioFile else { return 0 }
@@ -486,6 +501,16 @@ final class AudioEngineController {
     #if DEBUG
     /// Test seam: chunks the playback reader has handed to the player node.
     var scheduledChunkCountForTesting: Int { reader.scheduledChunkCountForTesting }
+
+    /// Test seam: returns once the playback reader has finished the work queued so far.
+    func waitForReaderForTesting() { reader.waitForQueuedWorkForTesting() }
+
+    /// Test seam: chunks the playback reader has handed to the player node,
+    /// read after the work queued so far.
+    var settledChunkCountForTesting: Int { reader.scheduledSnapshotForTesting().chunks }
+
+    /// Test seam: the file time, in seconds, at which completion is reported.
+    var scheduledEndSecondsForTesting: Double { scheduledEndSeconds }
 
     /// Test seam: observe what file playback sends toward the output, ahead of
     /// the mixer the visualizer taps, with the output itself silenced.

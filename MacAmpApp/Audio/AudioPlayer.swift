@@ -747,28 +747,19 @@ final class AudioPlayer: BitrateSource { // swiftlint:disable:this type_body_len
     }
 
     func removeTrack(at index: Int) {
-        let removedID: UUID? = playlistController.playlist.indices.contains(index)
-            ? playlistController.playlist[index].id
-            : nil
-        let removedIsInRun = removedID != nil && runSlices.contains { $0.id == removedID }
-        if let removedID {
+        removeTracks(at: [index])
+    }
+
+    func removeTracks(at indices: Set<Int>) {
+        for index in indices.sorted(by: >) where playlistController.playlist.indices.contains(index) {
+            let removedID = playlistController.playlist[index].id
             if let pendingURL = metadataRequests[removedID]?.pendingURL {
                 playlistController.removePendingURL(pendingURL)
             }
             metadataRequests[removedID] = nil
+            playlistController.removeTrack(at: index)
         }
-        playlistController.removeTrack(at: index)
-        // If the removed slice was part of the current scheduled run, the engine
-        // segment still spans through its data and would play the just-removed
-        // audio. Re-seek to the current position to rebuild the run from the new
-        // playlist; this is a brief gap on removal, but the alternative is the
-        // user hearing what they just deleted. Removals outside the run leave the
-        // run valid — Track ids are stable, so the runSlices array still resolves
-        // to the same audio independent of playlist-index shifts.
-        if removedIsInRun, let current = currentTrack, current.isCueSlice,
-           isPlaying || isPaused, engine.audioFile != nil {
-            seek(to: currentTime, resume: isPlaying)
-        }
+        endCueRunWithPlaylist()
     }
 
     func moveTracks(from range: Range<Int>, to destination: Int) {
@@ -805,7 +796,7 @@ final class AudioPlayer: BitrateSource { // swiftlint:disable:this type_body_len
         metadataRequests.removeAll()
         playlistController.clear()
         for track in tracks { playlistController.addTrack(track) }
-        runSlices = []
+        endCueRunWithPlaylist()
         AppLog.debug(.audio, "Replaced playlist with \(tracks.count) tracks")
     }
 
@@ -813,7 +804,31 @@ final class AudioPlayer: BitrateSource { // swiftlint:disable:this type_body_len
         playlistGeneration &+= 1
         metadataRequests.removeAll()
         playlistController.clear()
-        runSlices = []
+        endCueRunWithPlaylist()
+    }
+
+    /// End the scheduled CUE run where the playlist now ends it, so slices that
+    /// left the playlist are not heard. Playback continues uninterrupted unless
+    /// audio past the new end is already scheduled; then it re-seeks to the
+    /// current position.
+    private func endCueRunWithPlaylist() {
+        guard let current = currentTrack, current.isCueSlice, !runSlices.isEmpty,
+              isPlaying || isPaused, engine.audioFile != nil else {
+            runSlices = []
+            return
+        }
+        guard let scheduledEnd = runSlices.last?.cueSlice?.endTime else { return }
+        // The segment is never lengthened here, even when the playlist now joins
+        // more slices onto the run.
+        let run = computeRunSlices(startingAt: current).prefix { slice in
+            (slice.cueSlice?.endTime ?? .infinity) <= scheduledEnd
+        }
+        guard let end = run.last?.cueSlice?.endTime else { return }
+        if end == scheduledEnd || engine.shortenScheduledSegment(toSeconds: end) {
+            runSlices = Array(run)
+        } else {
+            seek(to: currentTime, resume: isPlaying)
+        }
     }
 
     func playTrack(track: Track) {

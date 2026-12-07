@@ -74,7 +74,7 @@ final class PlaylistWindowInteractionState {
         playlistWindow: @escaping () -> NSWindow?,
         playlistCount: @escaping () -> Int,
         visibleTrackCount: @escaping () -> Int,
-        removeTrack: @escaping (Int) -> Void,
+        removeTracks: @escaping (Set<Int>) -> Void,
         playTrackAt: @escaping (Int) -> Void,
         cropToSelection: @escaping (Set<Int>) -> Void,
         clearPlaylist: @escaping () -> Void,
@@ -92,7 +92,7 @@ final class PlaylistWindowInteractionState {
                 isPlaylistKey: isPlaylistEvent,
                 playlistCount: playlistCount(),
                 visibleTrackCount: visibleTrackCount(),
-                removeTrack: removeTrack,
+                removeTracks: removeTracks,
                 playTrackAt: playTrackAt,
                 cropToSelection: cropToSelection,
                 clearPlaylist: clearPlaylist,
@@ -228,7 +228,7 @@ final class PlaylistWindowInteractionState {
         isPlaylistKey: Bool,
         playlistCount: Int,
         visibleTrackCount: Int,
-        removeTrack: (Int) -> Void,
+        removeTracks: (Set<Int>) -> Void,
         playTrackAt: (Int) -> Void,
         cropToSelection: (Set<Int>) -> Void = { _ in },
         clearPlaylist: () -> Void = {},
@@ -277,9 +277,7 @@ final class PlaylistWindowInteractionState {
         // presses don't beep.
         if appModifiers.isEmpty,
            event.keyCode == Self.deleteKeyCode || event.keyCode == Self.forwardDeleteKeyCode {
-            for index in selectedIndices.sorted(by: >) {
-                removeTrack(index)
-            }
+            removeTracks(selectedIndices)
             selectedIndices = []
             cursorIndex = nil
             anchorIndex = nil

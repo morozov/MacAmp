@@ -184,6 +184,35 @@ struct SpatialAudioOutputTests {
         engine.shutdown()
     }
 
+    @Test("A shortened segment ends once, where it was shortened to, and a seek restores the file end")
+    func shortenedSegmentCompletion() async throws {
+        let url = try makeToneFile(seconds: 4)
+        let eq = EqualizerController()
+        let viz = VisualizerPipeline()
+        let engine = AudioEngineController(eqNode: eq.eqNode, visualizerPipeline: viz)
+
+        var ended: [(seekID: UUID?, position: Double)] = []
+        engine.onPlaybackEnded = { seekID in ended.append((seekID, engine.currentPlaybackSeconds)) }
+        try engine.loadFile(url: url)
+        let seekID = UUID()
+        #expect(engine.scheduleFrom(time: 0, seekID: seekID))
+        engine.waitForReaderForTesting()
+        #expect(!engine.shortenScheduledSegment(toSeconds: 2.0), "accepted an end inside scheduled audio")
+        #expect(engine.shortenScheduledSegment(toSeconds: 3.25))
+        engine.playAudio()
+        engine.startProgressTimer()
+
+        try await Task.sleep(nanoseconds: 4_500_000_000)
+        #expect(ended.count == 1, "ended \(ended.count) times")
+        let end = try #require(ended.first)
+        #expect(end.seekID == seekID)
+        #expect(end.position >= 3.25 && end.position < 4.0, "ended at \(end.position) s")
+
+        #expect(engine.scheduleFrom(time: 0, seekID: UUID()))
+        #expect(engine.scheduledEndSecondsForTesting == 4)
+        engine.shutdown()
+    }
+
     @Test("PTS clamp never fires during normal playback (no PTS gaps)")
     func noPtsClampDuringNormalPlay() async throws {
         // A clamp in steady state leaves a PTS gap the renderer fills with silence.

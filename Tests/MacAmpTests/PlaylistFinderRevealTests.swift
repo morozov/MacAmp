@@ -26,7 +26,7 @@ struct PlaylistFinderRevealTests {
         ui.handleKeyPress(
             event: keyEvent(keyCode: fKeyCode, flags: flags),
             isPlaylistKey: isPlaylistKey, playlistCount: 5, visibleTrackCount: 5,
-            removeTrack: { _ in }, playTrackAt: { _ in }, revealInFinder: reveal
+            removeTracks: { _ in }, playTrackAt: { _ in }, revealInFinder: reveal
         )
     }
 

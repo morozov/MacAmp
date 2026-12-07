@@ -291,6 +291,54 @@ struct PlaybackReaderTests {
         engine.shutdown()
     }
 
+    @MainActor
+    @Test("Shortening a run cuts the reads at the new end unless they are past it")
+    func shortensRun() async throws {
+        let sampleRate = 44100.0
+        let url = try makeToneFile(seconds: 4.0, frequency: 440, sampleRate: sampleRate)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let engine = AVAudioEngine()
+        let player = AVAudioPlayerNode()
+        engine.attach(player)
+        let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: 2, interleaved: false)!
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        engine.mainMixerNode.outputVolume = 0
+
+        let reader = PlaybackReader(playerNode: player, feed: SpectrumBandFeed()) { _ in }
+        #expect(!reader.shortenRun(to: 1000), "a reader with no run accepted a new end")
+
+        let file = try AVAudioFile(forReading: url)
+        reader.start(url: url, startFrame: 0, endFrame: file.length, outputFormat: format, seekID: nil)
+        let primedEnd = reader.scheduledSnapshotForTesting().sourceEnd
+        #expect(primedEnd == AVAudioFramePosition(3.0 * sampleRate))
+
+        let newEnd = AVAudioFramePosition(3.25 * sampleRate)
+        #expect(!reader.shortenRun(to: AVAudioFramePosition(2.0 * sampleRate)), "accepted an end inside scheduled audio")
+        #expect(!reader.shortenRun(to: primedEnd), "accepted an end at the last scheduled frame")
+        #expect(!reader.shortenRun(to: file.length + 1), "accepted an end past the run")
+        #expect(reader.shortenRun(to: newEnd))
+        #expect(reader.shortenRun(to: newEnd), "rejected the end the run already has")
+        #expect(!reader.shortenRun(to: AVAudioFramePosition(3.5 * sampleRate)), "lengthened a shortened run")
+
+        engine.prepare()
+        try engine.start()
+        player.play()
+        let deadline = ContinuousClock.now + .seconds(5)
+        var scheduled = reader.scheduledSnapshotForTesting()
+        while scheduled.sourceEnd < newEnd, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+            scheduled = reader.scheduledSnapshotForTesting()
+        }
+        #expect(scheduled.sourceEnd == newEnd)
+        #expect(scheduled.chunks == 7)
+        #expect(reader.shortenRun(to: newEnd), "rejected the end the run already scheduled")
+        #expect(!reader.shortenRun(to: AVAudioFramePosition(3.1 * sampleRate)))
+
+        player.stop()
+        engine.stop()
+    }
+
     @Test("A seek drops frames staged for the abandoned position")
     func resetDropsStaleFrames() {
         let feed = SpectrumBandFeed()

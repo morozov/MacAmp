@@ -135,6 +135,22 @@ final class PlaybackReader: @unchecked Sendable {
         }
     }
 
+    /// End the current run at `newEnd` instead of the end it was started with.
+    ///
+    /// Returns `true` when the run now ends at `newEnd`, including when it
+    /// already did. Returns `false` and leaves the run unchanged when no run is
+    /// active, when `newEnd` is past the current end, or when audio at or past
+    /// `newEnd` has already been handed to the player node.
+    func shortenRun(to newEnd: AVAudioFramePosition) -> Bool {
+        queue.sync {
+            guard file != nil else { return false }
+            if newEnd == endFrame { return true }
+            guard newEnd < endFrame, !scheduledEnd, nextFrame < newEnd else { return false }
+            endFrame = newEnd
+            return true
+        }
+    }
+
     // MARK: - Reading
 
     private func readAndScheduleChunk(epoch expected: UInt64) {
@@ -205,6 +221,7 @@ final class PlaybackReader: @unchecked Sendable {
             }
             #if DEBUG
             scheduledChunkCountForTesting += 1
+            scheduledSourceEnd = nextFrame
             #endif
         }
     }
@@ -215,6 +232,14 @@ final class PlaybackReader: @unchecked Sendable {
     var beforeScheduleForTesting: (@Sendable () -> Void)?
     /// Test seam: chunks handed to the player node so far.
     private(set) var scheduledChunkCountForTesting = 0
+    private var scheduledSourceEnd: AVAudioFramePosition = 0
+    /// Test seam: the chunks handed to the player node so far, and the file
+    /// frame at which the last of them ends, read together.
+    func scheduledSnapshotForTesting() -> (chunks: Int, sourceEnd: AVAudioFramePosition) {
+        queue.sync { (scheduledChunkCountForTesting, scheduledSourceEnd) }
+    }
+    /// Test seam: returns once the reader has finished the work queued so far.
+    func waitForQueuedWorkForTesting() { queue.sync {} }
     /// Test seam: runs on the analysis queue before each analysis job.
     var beforeAnalysisForTesting: (@Sendable () -> Void)?
     private let analyzedChunkCount = OSAllocatedUnfairLock(initialState: 0)

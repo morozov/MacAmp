@@ -446,9 +446,7 @@ final class PlaylistWindowActions: NSObject {
             showAlert("Remove Selected", "No tracks selected")
         } else {
             let validIndices = indices.filter { audioPlayer.playlist.indices.contains($0) }
-            for index in validIndices.sorted().reversed() {
-                audioPlayer.removeTrack(at: index)
-            }
+            audioPlayer.removeTracks(at: validIndices)
             interactionState.didRemoveTracks(at: validIndices)
             interactionState.selectNone()
             selectedIndices = interactionState.selectedIndices
@@ -501,7 +499,7 @@ final class PlaylistWindowActions: NSObject {
         let indices = Set(audioPlayer.playlist.indices.filter {
             outcome.removedIDs.contains(audioPlayer.playlist[$0].id)
         })
-        for index in indices.sorted(by: >) { audioPlayer.removeTrack(at: index) }
+        audioPlayer.removeTracks(at: indices)
         interactionState.didRemoveTracks(at: indices)
         selectedIndices = interactionState.selectedIndices
     }

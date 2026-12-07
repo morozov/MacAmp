@@ -29,7 +29,7 @@ struct PlaylistDeleteChordTests {
         let result = ui.handleKeyPress(
             event: keyEvent(keyCode: deleteKeyCode, flags: .command),
             isPlaylistKey: true, playlistCount: 5, visibleTrackCount: 5,
-            removeTrack: { _ in }, playTrackAt: { _ in },
+            removeTracks: { _ in }, playTrackAt: { _ in },
             cropToSelection: { cropped = $0 }, clearPlaylist: { cleared = true }
         )
         #expect(result == nil)
@@ -47,7 +47,7 @@ struct PlaylistDeleteChordTests {
         let result = ui.handleKeyPress(
             event: keyEvent(keyCode: deleteKeyCode, flags: [.command, .shift]),
             isPlaylistKey: true, playlistCount: 3, visibleTrackCount: 3,
-            removeTrack: { _ in }, playTrackAt: { _ in },
+            removeTracks: { _ in }, playTrackAt: { _ in },
             cropToSelection: { _ in cropped = true }, clearPlaylist: { cleared = true }
         )
         #expect(result == nil)
@@ -59,13 +59,13 @@ struct PlaylistDeleteChordTests {
     func plainDelete_removesSelected() {
         let ui = PlaylistWindowInteractionState()
         ui.selectedIndices = [2]
-        var removed: [Int] = []
+        var removed: Set<Int> = []
         var cropped = false
         var cleared = false
         let result = ui.handleKeyPress(
             event: keyEvent(keyCode: deleteKeyCode, flags: []),
             isPlaylistKey: true, playlistCount: 3, visibleTrackCount: 3,
-            removeTrack: { removed.append($0) }, playTrackAt: { _ in },
+            removeTracks: { removed = $0 }, playTrackAt: { _ in },
             cropToSelection: { _ in cropped = true }, clearPlaylist: { cleared = true }
         )
         #expect(result == nil)
@@ -83,7 +83,7 @@ struct PlaylistDeleteChordTests {
         let result = ui.handleKeyPress(
             event: event,
             isPlaylistKey: false, playlistCount: 3, visibleTrackCount: 3,
-            removeTrack: { _ in }, playTrackAt: { _ in },
+            removeTracks: { _ in }, playTrackAt: { _ in },
             cropToSelection: { _ in }, clearPlaylist: { cleared = true }
         )
         #expect(result === event)
@@ -173,7 +173,7 @@ struct PlaylistSelectionMenuTests {
             context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: 125
         ))
         #expect(ui.handleKeyPress(event: event, isPlaylistKey: true, playlistCount: 5, visibleTrackCount: 5,
-                                  removeTrack: { _ in }, playTrackAt: { _ in }) == nil)
+                                  removeTracks: { _ in }, playTrackAt: { _ in }) == nil)
         #expect(ui.selectedIndices == [1, 2, 3])
         #expect(ui.cursorIndex == 3)
         #expect(ui.anchorIndex == 1)

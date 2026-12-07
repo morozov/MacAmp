@@ -93,7 +93,7 @@ struct WinampPlaylistWindow: View {
                 playlistWindow: { WindowCoordinator.shared?.playlistWindow },
                 playlistCount: { audioPlayer.playlist.count },
                 visibleTrackCount: { sizeState.visibleTrackCount },
-                removeTrack: { audioPlayer.removeTrack(at: $0) },
+                removeTracks: { audioPlayer.removeTracks(at: $0) },
                 playTrackAt: { index in
                     guard audioPlayer.playlist.indices.contains(index) else { return }
                     let track = audioPlayer.playlist[index]
