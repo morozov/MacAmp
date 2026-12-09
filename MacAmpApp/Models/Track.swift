@@ -38,6 +38,8 @@ struct Track: Identifiable, Equatable, Sendable {
     static let unknownArtist = "Unknown Artist"
     /// Artist of a file whose metadata cannot be read.
     static let unreadableArtist = "Unknown"
+    /// The artist values that stand in for a missing artist.
+    static let fallbackArtists: Set<String> = [loadingArtist, unknownArtist, unreadableArtist]
 
     var playlistTitle: String {
         artist.isEmpty ? title : "\(artist) - \(title)"

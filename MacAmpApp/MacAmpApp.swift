@@ -15,6 +15,7 @@ struct MacAmpApp: App {
     @State private var playlistStateStore: PlaylistStateStore
     @State private var userActionDispatcher: UserActionDispatcher
     @State private var mediaRemoteController: MediaRemoteController
+    @State private var listenBrainzScrobbler: ListenBrainzScrobbler
 
     init() {
         let skinManager = SkinManager()
@@ -70,6 +71,8 @@ struct MacAmpApp: App {
             }
         )
         let mediaRemoteController = MediaRemoteController(dispatcher: userActionDispatcher)
+        let listenBrainzScrobbler = ListenBrainzScrobbler.live(defaults: UITestSupport.defaults)
+        listenBrainzScrobbler.startSampling(playbackCoordinator)
 
         _skinManager = State(initialValue: skinManager)
         _audioPlayer = State(initialValue: audioPlayer)
@@ -80,6 +83,7 @@ struct MacAmpApp: App {
         _playlistStateStore = State(initialValue: playlistStateStore)
         _userActionDispatcher = State(initialValue: userActionDispatcher)
         _mediaRemoteController = State(initialValue: mediaRemoteController)
+        _listenBrainzScrobbler = State(initialValue: listenBrainzScrobbler)
 
         // CRITICAL FIX #1: Skin auto-loading (from UnifiedDockView.ensureSkin)
         // Load initial skin before creating windows
@@ -131,7 +135,7 @@ struct MacAmpApp: App {
         .windowResizability(.contentSize)
 
         Settings {
-            EmptyView()
+            ListenBrainzSettingsView(scrobbler: listenBrainzScrobbler)
         }
         // Commands are defined once here and apply to all window groups
         .commands {

@@ -8,6 +8,7 @@ enum LogCategory: String {
     case playback
     case skin
     case ui
+    case scrobbling
 }
 
 struct AppLog {

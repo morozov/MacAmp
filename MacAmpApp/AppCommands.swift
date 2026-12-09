@@ -122,8 +122,5 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut(WinampKeyBindings.loadPlaylist.shortcut)
         }
-
-        // MacAmp has no settings window; hide the empty "Settings…" item.
-        CommandGroup(replacing: .appSettings) {}
     }
 }
