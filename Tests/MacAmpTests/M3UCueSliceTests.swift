@@ -19,6 +19,33 @@ struct M3UCueSliceTests {
         #expect(try roundTrip(slice) == slice)
     }
 
+    @Test("A slice whose sheet gives no title restores as untitled")
+    func untitledRoundTrips() throws {
+        let slice = CueSlice(startTime: 0, duration: 294.72, cueSheetURL: sheet, trackNumber: 1, hasTitle: false)
+        #expect(try roundTrip(slice) == slice)
+    }
+
+    @Test("A CUE track without TITLE is marked untitled; one with TITLE is not")
+    func parserMarksUntitledTracks() async throws {
+        let audio = try #require(Fixtures.url("tagged", withExtension: "flac"))
+        let content = """
+        TITLE "Album"
+        PERFORMER "Artist"
+        FILE "\(audio.lastPathComponent)" WAVE
+          TRACK 01 AUDIO
+            TITLE "Song"
+            INDEX 01 00:00:00
+          TRACK 02 AUDIO
+            INDEX 01 00:00:01
+        """
+        let result = try await CueParser.parse(
+            content: content,
+            sheetURL: audio.deletingLastPathComponent().appendingPathComponent("album.cue")
+        )
+        #expect(result.tracks.map { $0.cueSlice?.hasTitle } == [true, false])
+        #expect(result.tracks.map(\.title) == ["Song", "Album"])
+    }
+
     @Test("A slice without a track number restores without one")
     func missingTrackNumberRoundTrips() throws {
         let slice = CueSlice(startTime: 0, duration: 294.72, cueSheetURL: sheet, trackNumber: nil)

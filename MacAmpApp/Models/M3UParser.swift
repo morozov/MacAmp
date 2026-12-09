@@ -127,7 +127,7 @@ struct M3UParser {
 
     // MARK: - Slice directive parsing
 
-    /// Parse `#EXTMACAMP-CUE:start=<s>,duration=<s>[,track=<n>],sheet=<path>`
+    /// Parse `#EXTMACAMP-CUE:start=<s>,duration=<s>[,track=<n>][,untitled=1],sheet=<path>`
     /// payload. Returns nil if any required key is missing or malformed.
     private static func parseSliceDirective(payload: String, baseURL: URL?) -> CueSlice? {
         var keys: [String: String] = [:]
@@ -157,7 +157,8 @@ struct M3UParser {
             startTime: start,
             duration: dur,
             cueSheetURL: sheetURL,
-            trackNumber: keys["track"].flatMap { Int($0) }
+            trackNumber: keys["track"].flatMap { Int($0) },
+            hasTitle: keys["untitled"] != "1"
         )
     }
 
@@ -259,6 +260,7 @@ struct M3UWriter {
             .replacingOccurrences(of: ",", with: "%2C")
             .replacingOccurrences(of: "=", with: "%3D")
         let track = slice.trackNumber.map { ",track=\($0)" } ?? ""
-        return "#EXTMACAMP-CUE:start=\(slice.startTime),duration=\(slice.duration)\(track),sheet=\(sheetPath)"
+        let untitled = slice.hasTitle ? "" : ",untitled=1"
+        return "#EXTMACAMP-CUE:start=\(slice.startTime),duration=\(slice.duration)\(track)\(untitled),sheet=\(sheetPath)"
     }
 }

@@ -219,7 +219,8 @@ enum CueParser {
                 : fileDuration
             let duration = max(0, nextStart - start)
 
-            let title = raw.title?.trimmingCharacters(in: .whitespaces).nonEmpty
+            let trackTitle = raw.title?.trimmingCharacters(in: .whitespaces).nonEmpty
+            let title = trackTitle
                 ?? sheetTitle?.trimmingCharacters(in: .whitespaces).nonEmpty
                 ?? "Track \(raw.number)"
             let artist = raw.performer?.trimmingCharacters(in: .whitespaces).nonEmpty
@@ -230,7 +231,8 @@ enum CueParser {
                 startTime: start,
                 duration: duration,
                 cueSheetURL: sheetURL,
-                trackNumber: raw.number
+                trackNumber: raw.number,
+                hasTitle: trackTitle != nil
             )
             tracks.append(Track(
                 url: audioFileURL,
