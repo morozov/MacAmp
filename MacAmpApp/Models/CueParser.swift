@@ -224,7 +224,7 @@ enum CueParser {
                 ?? "Track \(raw.number)"
             let artist = raw.performer?.trimmingCharacters(in: .whitespaces).nonEmpty
                 ?? sheetPerformer?.trimmingCharacters(in: .whitespaces).nonEmpty
-                ?? "Unknown Artist"
+                ?? Track.unknownArtist
 
             let slice = CueSlice(
                 startTime: start,

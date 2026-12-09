@@ -30,6 +30,13 @@ struct Track: Identifiable, Equatable, Sendable {
     var duration: Double
     var cueSlice: CueSlice?
 
+    /// Artist while the file's metadata is still loading.
+    static let loadingArtist = "Loading..."
+    /// Artist of a file or entry that carries none.
+    static let unknownArtist = "Unknown Artist"
+    /// Artist of a file whose metadata cannot be read.
+    static let unreadableArtist = "Unknown"
+
     var playlistTitle: String {
         artist.isEmpty ? title : "\(artist) - \(title)"
     }

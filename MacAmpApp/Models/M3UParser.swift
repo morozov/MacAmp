@@ -241,7 +241,7 @@ struct M3UWriter {
 
     private static func extInfLine(for track: Track) -> String {
         let duration = track.isStream ? -1 : Int(track.duration)
-        let displayTitle = track.artist.isEmpty || track.artist == "Unknown Artist"
+        let displayTitle = track.artist.isEmpty || track.artist == Track.unknownArtist
             ? track.title
             : "\(track.artist) - \(track.title)"
         return "#EXTINF:\(duration),\(displayTitle)"

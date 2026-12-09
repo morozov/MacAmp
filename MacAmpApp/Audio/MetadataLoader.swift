@@ -69,7 +69,7 @@ struct MetadataLoader {
             ).first
 
             let title = (try? await titleItem?.load(.stringValue)) ?? url.lastPathComponent
-            let artist = (try? await artistItem?.load(.stringValue)) ?? "Unknown Artist"
+            let artist = (try? await artistItem?.load(.stringValue)) ?? Track.unknownArtist
             let duration = durationCM.seconds
 
             return TrackMetadata(title: title, artist: artist, duration: duration)
@@ -77,7 +77,7 @@ struct MetadataLoader {
             AppLog.warn(.audio, "Failed to load metadata for \(url.lastPathComponent): \(error)")
             return TrackMetadata(
                 title: url.lastPathComponent,
-                artist: "Unknown",
+                artist: Track.unreadableArtist,
                 duration: 0.0
             )
         }

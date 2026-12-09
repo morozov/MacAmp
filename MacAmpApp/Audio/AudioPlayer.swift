@@ -527,7 +527,7 @@ final class AudioPlayer: BitrateSource { // swiftlint:disable:this type_body_len
         let placeholder = Track(
             url: normalizedURL,
             title: normalizedURL.lastPathComponent,
-            artist: "Loading...",
+            artist: Track.loadingArtist,
             duration: 0.0
         )
 
@@ -733,17 +733,17 @@ final class AudioPlayer: BitrateSource { // swiftlint:disable:this type_body_len
 
     /// Split EXTINF display string `"Artist - Title"` into components. Returns
     /// `(artist, title)`; if no ` - ` separator is present, the whole string
-    /// is the title and the artist defaults to `Unknown Artist`.
+    /// is the title and the artist defaults to `Track.unknownArtist`.
     static func splitDisplayString(_ display: String?) -> (artist: String, title: String) {
         guard let display, !display.isEmpty else {
-            return ("Unknown Artist", "")
+            return (Track.unknownArtist, "")
         }
         if let range = display.range(of: " - ") {
             let artist = String(display[..<range.lowerBound])
             let title = String(display[range.upperBound...])
             return (artist, title)
         }
-        return ("Unknown Artist", display)
+        return (Track.unknownArtist, display)
     }
 
     func removeTrack(at index: Int) {
